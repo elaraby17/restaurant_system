@@ -20,12 +20,8 @@ class AuthController extends Controller
             return $this->errorResponse( null, 'Invalid credentials', 401);
         }
 
-        if (! $user->can('dashboard.access')) {
-            return $this->errorResponse(
-                null,
-                'Unauthorized',
-                403
-            );
+    if (! $user->hasRole('super_admin')) {
+            return $this->errorResponse(null, 'Unauthorized', 403);
         }
 
         $token = $user->createToken('admin_token')->plainTextToken;

@@ -11,16 +11,12 @@ class RolesAndPermissionsSeeder extends Seeder
     public function run(): void
     {
         $permissions = [
+            'roles.manage',
             'products.view',
             'products.create',
             'products.update',
             'products.delete',
         ];
-
-        Role::firstOrCreate([
-            'name' => 'customer',
-            'guard_name' => 'web',
-        ]);
 
         foreach ($permissions as $permission) {
             Permission::firstOrCreate([
@@ -29,11 +25,28 @@ class RolesAndPermissionsSeeder extends Seeder
             ]);
         }
 
+        $customer = Role::firstOrCreate([
+            'name' => 'customer',
+            'guard_name' => 'web',
+        ]);
+
         $admin = Role::firstOrCreate([
             'name' => 'admin',
             'guard_name' => 'web',
         ]);
 
-        $admin->syncPermissions($permissions);
+        $superAdmin = Role::firstOrCreate([
+            'name' => 'super_admin',
+            'guard_name' => 'web',
+        ]);
+
+        $admin->syncPermissions([
+            'products.view',
+            'products.create',
+            'products.update',
+            'products.delete',
+        ]);
+
+        $superAdmin->syncPermissions($permissions);
     }
 }
