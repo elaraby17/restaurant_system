@@ -19,19 +19,22 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Mohamed El Araby',
                 'phone' => '01069880640',
-                'password' => 'CHANGE_THIS_PASSWORD',
-                'account_type' => 'super_admin',
+                'password' => '123456789',
             ]
         );
+
+        $mohamed->assignRole('super_admin');
 
         $heba = User::firstOrCreate(
             ['email' => 'heba@arab.com'],
             [
                 'name' => 'Heba Samer',
                 'phone' => '01069880641',
-                'password' => 'CHANGE_THIS_PASSWORD',
-                'account_type' => 'super_admin',
+                'password' => '123456789',
             ]
         );
+
+        $heba->assignRole('super_admin');
+
     }
 }

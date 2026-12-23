@@ -21,7 +21,7 @@ class AuthController extends Controller
             return $this->errorResponse(null, 'Invalid credentials', 401);
         }
 
-        if (! $user->can('dashboard.access')) {
+        if (! $user->hasRole('super_admin') && ! $user->hasRole('admin')) {
             return $this->errorResponse(null, 'Unauthorized', 403);
         }
 
