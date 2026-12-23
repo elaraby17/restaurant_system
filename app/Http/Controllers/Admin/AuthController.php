@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\AuthResource;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -17,10 +18,10 @@ class AuthController extends Controller
         $user = User::where('email', $data['email'])->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
-            return $this->errorResponse( null, 'Invalid credentials', 401);
+            return $this->errorResponse(null, 'Invalid credentials', 401);
         }
 
-    if (! $user->hasRole('super_admin')) {
+        if (! $user->can('dashboard.access')) {
             return $this->errorResponse(null, 'Unauthorized', 403);
         }
 
@@ -30,10 +31,10 @@ class AuthController extends Controller
 
     }
 
-    public function logout()
-    {
-        auth()->user()->tokens()->delete();
+public function logout(Request $request)
+{
+    $request->user()->currentAccessToken()->delete();
 
-        return $this->successResponse(null, 'Admin logged out successfully', 200);
-    }
+    return $this->successResponse(null, 'User logged out successfully');
+}
 }

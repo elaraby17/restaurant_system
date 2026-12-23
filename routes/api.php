@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\RolesController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\User\AuthController as UserAuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,8 +22,22 @@ Route::prefix('admin-auth')->group(function () {
         ->middleware('auth:sanctum');
 });
 
-Route::prefix('admin')
-    ->middleware(['auth:sanctum', 'permission:roles.manage'])
-    ->group(function () {
-        Route::apiResource('roles', RolesController::class);
+Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
+
+    // الأدوار والصلاحيات
+    Route::middleware('can:roles.manage')->group(function () {
+        Route::get('permissions', [RolesController::class, 'permissions']);
+        Route::post('permissions', [RolesController::class, 'createPermission']);
+        Route::post('roles', [RolesController::class, 'createRole']);
+        Route::post('users/{user}/role', [RolesController::class, 'assignRole']);
     });
+
+    // العملاء
+    Route::apiResource('customers', UserController::class)
+        ->middleware('can:customers.manage');
+
+    // الأدمنز
+    Route::apiResource('admins', AdminController::class)
+        ->except('destroy')
+        ->middleware('can:admins.manage');
+});

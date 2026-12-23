@@ -3,147 +3,56 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class RolesController extends Controller
 {
-    public function index()
+    // 1) إضافة صلاحية
+    public function createPermission(Request $request)
     {
-        $roles = Role::with('permissions')->get();
-
-        return $this->successResponse(
-            $roles,
-            'Roles retrieved successfully'
-        );
-    }
-
-    public function store(Request $request)
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:roles,name'],
-            'permissions' => ['sometimes', 'array'],
-            'permissions.*' => ['exists:permissions,name'],
+        $request->validate([
+            'name' => 'required|string|unique:permissions,name',
         ]);
 
-        $role = Role::create([
-            'name' => $data['name'],
+        $permission = Permission::create([
+            'name' => $request->name,
             'guard_name' => 'web',
         ]);
 
-        if (! empty($data['permissions'])) {
-            $role->syncPermissions($data['permissions']);
-        }
-
-        return $this->successResponse(
-            $role->load('permissions'),
-            'Role created successfully',
-            201
-        );
+        return $this->successResponse($permission, 'Permission created successfully', 201);
     }
 
-    public function show(string $id)
+    // 2) إضافة role ومعاه صلاحياته
+    public function createRole(Request $request)
     {
-        $role = Role::with('permissions')->find($id);
-
-        if (! $role) {
-            return $this->errorResponse(
-                null,
-                'Role not found',
-                404
-            );
-        }
-
-        return $this->successResponse(
-            $role,
-            'Role retrieved successfully'
-        );
-    }
-
-    public function update(Request $request, string $id)
-    {
-        $role = Role::find($id);
-
-        if (! $role) {
-            return $this->errorResponse(
-                null,
-                'Role not found',
-                404
-            );
-        }
-
-        if ($role->name === 'super_admin') {
-            return $this->errorResponse(
-                null,
-                'Super Admin cannot be modified',
-                403
-            );
-        }
-
-        $data = $request->validate([
-            'name' => [
-                'sometimes',
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('roles', 'name')
-                    ->where('guard_name', $role->guard_name)
-                    ->ignore($role->id),
-            ],
-            'permissions' => ['sometimes', 'array'],
-            'permissions.*' => ['exists:permissions,name'],
+        $request->validate([
+            'name' => 'required|string|unique:roles,name',
+            'permissions' => 'array',
+            'permissions.*' => 'exists:permissions,name',
         ]);
 
-        if (isset($data['name'])) {
-            $role->name = $data['name'];
-            $role->save();
-        }
+        $role = Role::create([
+            'name' => $request->name,
+            'guard_name' => 'web',
+        ]);
 
-        if (array_key_exists('permissions', $data)) {
-            $role->syncPermissions($data['permissions']);
-        }
+        $role->syncPermissions($request->permissions ?? []);
 
-        return $this->successResponse(
-            $role->load('permissions'),
-            'Role updated successfully'
-        );
+        return $this->successResponse($role->load('permissions'), 'Role created successfully', 201);
     }
 
-    public function destroy(string $id)
+    // 3) إدي role ليوزر
+    public function assignRole(Request $request, User $user)
     {
-        $role = Role::find($id);
+        $request->validate([
+            'role' => 'required|exists:roles,name',
+        ]);
 
-        if (! $role) {
-            return $this->errorResponse(
-                null,
-                'Role not found',
-                404
-            );
-        }
+        $user->syncRoles([$request->role]);
 
-        if (in_array($role->name, ['super_admin', 'admin', 'customer'])) {
-            return $this->errorResponse(
-                null,
-                'This role cannot be deleted',
-                403
-            );
-        }
-
-        if ($role->users()->exists()) {
-            return $this->errorResponse(
-                null,
-                'Cannot delete a role assigned to users',
-                422
-            );
-        }
-
-        $role->delete();
-
-        return $this->successResponse(
-            null,
-            'Role deleted successfully'
-        );
+        return $this->successResponse($user->load('roles'), 'Role assigned successfully');
     }
 }

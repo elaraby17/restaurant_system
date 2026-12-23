@@ -12,6 +12,11 @@ class RolesAndPermissionsSeeder extends Seeder
     {
         $permissions = [
             'roles.manage',
+            'customers.manage',
+            'customers.view',
+            'customers.create',
+            'customers.update',
+            'customers.delete',
             'products.view',
             'products.create',
             'products.update',

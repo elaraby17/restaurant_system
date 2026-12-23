@@ -10,30 +10,28 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
         $this->call(RolesAndPermissionsSeeder::class);
 
-        $admins = User::factory(2)->create([
+        $mohamed = User::firstOrCreate(
+            ['email' => 'mohamed@arab.com'],
             [
                 'name' => 'Mohamed El Araby',
-                'email' => 'mohamed@arab.com',
                 'phone' => '01069880640',
-                'password' => bcrypt('3302856777'),
-            ],
+                'password' => 'CHANGE_THIS_PASSWORD',
+                'account_type' => 'super_admin',
+            ]
+        );
+
+        $heba = User::firstOrCreate(
+            ['email' => 'heba@arab.com'],
             [
                 'name' => 'Heba Samer',
-                'email' => 'heba@arab.com',
                 'phone' => '01069880641',
-                'password' => bcrypt('123456789'),
+                'password' => 'CHANGE_THIS_PASSWORD',
+                'account_type' => 'super_admin',
             ]
-        ]);
-
-        $admins[0]->assignRole('super_admin');
-        $admins[1]->assignRole('super_admin');
+        );
     }
 }
